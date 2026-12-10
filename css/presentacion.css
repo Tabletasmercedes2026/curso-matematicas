@@ -1,0 +1,262 @@
+/* =====================================================
+   presentacion.css · se carga DESPUÉS de mejoras.css
+   Fondo, banners, tarjetas, menú y versión celular.
+   ===================================================== */
+:root {
+  --i-out: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'/><polyline points='16 17 21 12 16 7'/><line x1='21' y1='12' x2='9' y2='12'/></svg>");
+  --garabatos: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 130' fill='none' stroke='rgb(70,110,180)' stroke-width='3' stroke-linejoin='round'><text x='10' y='92' font-size='84' font-family='Georgia,serif' font-weight='bold' fill='rgb(70,110,180)' stroke='none'>π</text><path d='M130 112 L228 14 L250 112 Z'/><path d='M150 106 L224 36 L238 106 Z'/><path d='M300 40 L350 18 L400 40 L400 92 L350 114 L300 92 Z M300 40 L350 62 L400 40 M350 62 L350 114'/></svg>");
+  --ola: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120' preserveAspectRatio='none'><path d='M0 78 C240 8 520 118 820 66 C1100 18 1280 6 1440 40 L1440 120 L0 120Z' fill='rgb(12,35,64)'/><path d='M0 70 C240 0 520 110 820 58 C1100 10 1280 -2 1440 32' fill='none' stroke='rgb(201,162,39)' stroke-width='4'/><path d='M0 84 C240 14 520 124 820 72 C1100 24 1280 12 1440 46' fill='none' stroke='rgb(240,215,140)' stroke-width='2' opacity='0.8'/></svg>");
+  --cielo: linear-gradient(180deg, #f1f3f6 0%, #f7f1e6 60%);
+}
+.rol-docente { --cielo: linear-gradient(180deg, #dfeafa 0%, #eaf0f8 45%, #f7f1e6 100%); }
+.rol-admin { --cielo: linear-gradient(180deg, #fffaf0 0%, #f7f1e6 100%); }
+body.app { background: radial-gradient(circle at 92% 0, rgba(255, 255, 255, 0.9), transparent 38%), var(--cielo) fixed; }
+@keyframes titila { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+@keyframes lineaOro { from { background-position: -30% 0, 0 0, center; } to { background-position: 130% 0, 0 0, center; } }
+
+/* ---------- Decoración de la página ---------- */
+body.app::before {
+  inset: auto; top: 8px; right: 30px; left: auto; bottom: auto;
+  width: 420px; height: 130px;
+  background: var(--garabatos) right top / contain no-repeat;
+  opacity: 0.32; animation: flota 9s ease-in-out infinite;
+}
+body.rol-admin::before { display: none; }
+body.app::after {
+  content: ""; position: fixed; left: 270px; right: 0; bottom: 0; height: 54px;
+  background: var(--ola) bottom / 100% 100% no-repeat; pointer-events: none; z-index: 2;
+}
+body.app .main { padding-bottom: 96px; }
+.main::after { display: none; }
+
+/* ---------- Menú lateral ---------- */
+.sidebar { border-right: 3px solid transparent; border-image: linear-gradient(180deg, var(--gold-2), var(--gold) 45%, rgba(201, 162, 39, 0.15)) 1; }
+.sidebar::before { height: 340px; bottom: 96px; opacity: 0.28; -webkit-mask-image: linear-gradient(to top, #000 55%, transparent); mask-image: linear-gradient(to top, #000 55%, transparent); }
+.sidebar::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; animation: titila 3.5s ease-in-out infinite;
+  background:
+    radial-gradient(circle at 80% 48%, rgba(240, 215, 140, 0.95) 0 2px, transparent 3px),
+    radial-gradient(circle at 16% 64%, rgba(240, 215, 140, 0.8) 0 1.5px, transparent 3px),
+    radial-gradient(circle at 72% 80%, rgba(240, 215, 140, 0.9) 0 2px, transparent 3px);
+}
+.sidebar a.active { box-shadow: inset 0 0 0 1px rgba(240, 215, 140, 0.5), inset 3px 0 0 var(--gold); }
+.who .chip { background: #fff; color: var(--navy); }
+#salir::before { content: ""; display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: -3px; background: currentColor; -webkit-mask: var(--i-out) center / contain no-repeat; mask: var(--i-out) center / contain no-repeat; }
+
+/* ---------- Título y banner principal ---------- */
+.page-title { font-size: clamp(2rem, 3.4vw, 2.9rem); }
+.topbar { position: relative; }
+.topbar > div { position: relative; z-index: 1; }
+.rol-admin .topbar { min-height: 130px; }
+.rol-admin .topbar::after {
+  content: ""; position: absolute; right: -28px; top: -22px; width: min(560px, 58%); height: calc(100% + 22px);
+  background: url("../assets/fachada.jpg") 70% 35% / cover no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 45%); mask-image: linear-gradient(90deg, transparent 0, #000 45%);
+}
+body.app .aula-hero {
+  --foto: url("../assets/pizarra.jpg");
+  background:
+    linear-gradient(90deg, transparent, rgba(240, 215, 140, 0.95), transparent) -30% 0 / 28% 2px no-repeat,
+    linear-gradient(105deg, rgba(12, 35, 64, 0.97) 0%, rgba(12, 35, 64, 0.9) 48%, rgba(20, 54, 92, 0.72) 100%),
+    var(--foto) center / cover no-repeat;
+  animation: lineaOro 7s linear infinite;
+  box-shadow: 0 24px 60px rgba(12, 35, 64, 0.28), inset 0 0 0 1px rgba(240, 215, 140, 0.18);
+}
+body.rol-admin .aula-hero { --foto: url("../assets/fachada.jpg"); }
+.aula-hero h2 { font-size: clamp(2rem, 3.4vw, 3rem); }
+.aula-hero .chip { background: linear-gradient(180deg, #f6dc84, #d9b23a); color: var(--navy); box-shadow: 0 0 18px rgba(240, 215, 140, 0.35); }
+
+/* ---------- Tarjetas de números (administración) ---------- */
+.rol-admin .card.stat::before {
+  left: auto; right: 0; top: 0; width: 76px; height: 76px; border-radius: 0 var(--radius) 0 100%;
+  background: radial-gradient(circle at 100% 0, var(--gold-2) 0, var(--gold) 62%, transparent 63%);
+}
+.rol-admin .grid.cols-4 > .stat::after { top: auto; right: 14px; bottom: 12px; width: 80px; height: 80px; background: var(--navy); opacity: 0.07; }
+.rol-admin .grid.cols-4 > .stat h3::before {
+  content: ""; display: block; width: 34px; height: 34px; margin-bottom: 6px;
+  background: linear-gradient(135deg, var(--navy), #2b5fa8);
+  -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat;
+}
+
+/* ---------- Docente: tarjetas de acciones con icono y botón ---------- */
+.rol-docente .grid.cols-2 > a.card {
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;
+  padding: 22px 16px 18px; border-color: rgba(201, 162, 39, 0.45);
+}
+.rol-docente .grid.cols-2 > a.card::before {
+  content: ""; width: 60px; height: 60px; margin-bottom: 4px;
+  background: linear-gradient(135deg, var(--navy-2), var(--gold));
+  -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat;
+  transition: transform 0.3s ease;
+}
+.rol-docente .grid.cols-2 > a.card:hover::before { transform: scale(1.12) rotate(-4deg); }
+.rol-docente .grid.cols-2 > a.card::after {
+  content: var(--cta); margin-top: 8px; padding: 9px 20px; border-radius: 999px; background: var(--navy); color: #fff; font-weight: 700; font-size: 0.85rem;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.rol-docente .grid.cols-2 > a.card:hover::after { background: var(--navy-2); transform: translateX(3px); }
+.rol-docente a.card[href$="/preguntas"] { --ic: var(--i-help); --cta: "Ver preguntas →"; }
+.rol-docente a.card[href$="/revision"] { --ic: var(--i-check); --cta: "Ver revisión →"; }
+.rol-docente a.card[href$="/bimestres"] { --ic: var(--i-cal); --cta: "Ver bimestres →"; }
+.rol-docente a.card[href$="/videos"] { --ic: var(--i-play); --cta: "Ver videos →"; }
+.rol-docente a.card[href$="/mensajes"] { --ic: var(--i-chat); --cta: "Ver mensajes →"; }
+
+/* ---------- Salones con foto ---------- */
+.salon-tile { min-height: 200px; background-size: cover; background-position: center; transition: transform 0.3s ease, box-shadow 0.3s ease, background-size 0.6s ease; }
+.salon-tile:hover { background-size: 112%; }
+.salon-tile .chip { align-self: flex-start; }
+
+/* ---------- Botón del menú (celular) ---------- */
+#menu-btn, #menu-fondo { display: none; }
+#menu-btn span { width: 20px; height: 2px; background: var(--gold-2); border-radius: 2px; transition: transform 0.25s ease, opacity 0.25s ease; }
+body.menu-open #menu-btn span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+body.menu-open #menu-btn span:nth-child(2) { opacity: 0; }
+body.menu-open #menu-btn span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* ---------- Celular y tableta ---------- */
+@media (max-width: 860px) {
+  #menu-btn {
+    display: flex; position: fixed; top: 12px; left: 12px; z-index: 70; width: 46px; height: 46px; border: 0; border-radius: 14px;
+    flex-direction: column; justify-content: center; align-items: center; gap: 5px;
+    background: linear-gradient(135deg, var(--navy), var(--navy-2));
+    box-shadow: 0 8px 20px rgba(12, 35, 64, 0.35), inset 0 0 0 1px rgba(240, 215, 140, 0.5);
+  }
+  #menu-fondo { display: block; position: fixed; inset: 0; z-index: 55; background: rgba(8, 24, 44, 0.55); opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+  body.menu-open #menu-fondo { opacity: 1; pointer-events: auto; }
+  body.app .sidebar {
+    position: fixed; top: 0; left: 0; width: min(300px, 86vw); height: 100vh; z-index: 60;
+    flex-direction: column; flex-wrap: nowrap; transform: translateX(-105%); transition: transform 0.3s ease;
+  }
+  body.app.menu-open .sidebar { transform: none; box-shadow: 0 0 60px rgba(0, 0, 0, 0.5); }
+  body.app .sidebar a { width: 100%; flex: none; text-align: left; }
+  .sidebar::before { display: block; }
+  body.app::before { display: none; }
+  body.app::after { left: 0; height: 30px; }
+  body.app .main { padding: 70px 14px 60px; }
+  .rol-admin .topbar { min-height: 0; }
+  .rol-admin .topbar::after { display: none; }
+  .card:has(table) { overflow-x: auto; }
+  table { min-width: 520px; }
+}
+@media (max-width: 520px) {
+  .page-title { font-size: 1.8rem; }
+  body.app .aula-hero { min-height: 170px; padding: 22px 18px; }
+  .aula-hero h2 { font-size: 1.7rem; }
+  .grid.cols-4 { grid-template-columns: repeat(2, 1fr); }
+  .card { padding: 14px; }
+  .stat h3 { font-size: 1.8rem; }
+  .btn { min-height: 44px; }
+  input, select, textarea { font-size: 16px; }
+  .rol-docente .grid.cols-2 > a.card::before { width: 48px; height: 48px; }
+}
+
+/* =====================================================
+   DISEÑO TOMADO DE LAS IMÁGENES DE REFERENCIA
+   ===================================================== */
+@keyframes pulsoOro {
+  from { box-shadow: inset 0 0 0 1px rgba(240, 215, 140, 0.5), inset 3px 0 0 var(--gold), 0 0 0 rgba(240, 215, 140, 0); }
+  to   { box-shadow: inset 0 0 0 1px rgba(240, 215, 140, 0.7), inset 3px 0 0 var(--gold), 0 0 18px rgba(240, 215, 140, 0.35); }
+}
+.sidebar a.active { animation: pulsoOro 3s ease-in-out infinite alternate; }
+
+/* Docente: cielo con dibujos arriba, biblioteca con libros y globo abajo */
+body.rol-docente::before {
+  inset: auto; top: 0; right: 0; left: auto; bottom: auto; width: min(660px, 50vw); height: 200px; opacity: 1; animation: none;
+  background: url("../assets/deco-docente-arriba.jpg") right top / cover no-repeat;
+  -webkit-mask-image: linear-gradient(to left, #000 55%, transparent), linear-gradient(to bottom, #000 55%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to left, #000 55%, transparent), linear-gradient(to bottom, #000 55%, transparent);
+  mask-composite: intersect;
+}
+body.rol-docente::after {
+  left: 270px; right: 0; bottom: 0; height: min(54vh, 500px); z-index: 0;
+  background: url("../assets/deco-docente-abajo.jpg") right bottom / 100% auto no-repeat;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 38%); mask-image: linear-gradient(to bottom, transparent, #000 38%);
+}
+body.rol-docente .main, body.rol-admin .main { padding-bottom: 48px; }
+
+/* Administración: fachada arriba, adornos dorados abajo */
+body.rol-admin::before {
+  display: block; inset: auto; top: 0; right: 0; left: auto; bottom: auto; width: min(800px, 62vw); height: 215px; opacity: 1; animation: none;
+  background: url("../assets/deco-admin-arriba.jpg") right top / cover no-repeat;
+  -webkit-mask-image: linear-gradient(to left, #000 60%, transparent), linear-gradient(to bottom, #000 60%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to left, #000 60%, transparent), linear-gradient(to bottom, #000 60%, transparent);
+  mask-composite: intersect;
+}
+body.rol-admin::after {
+  left: 270px; right: 0; bottom: 0; height: min(25vh, 230px); z-index: 0;
+  background: url("../assets/deco-admin-abajo.jpg") right bottom / 100% auto no-repeat;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%); mask-image: linear-gradient(to bottom, transparent, #000 30%);
+}
+.rol-admin .topbar::after { display: none; }
+
+/* Docente: iconos ilustrados en las tarjetas de acciones */
+.rol-docente .grid.cols-2 > a.card::before {
+  width: 104px; height: 104px; margin-bottom: 0; background: var(--ico) center / contain no-repeat;
+  -webkit-mask: none; mask: none; filter: drop-shadow(0 8px 10px rgba(12, 35, 64, 0.18));
+}
+.rol-docente .grid.cols-2 > a.card h3 { font-size: 1.35rem; margin: 0; }
+.rol-docente a.card[href$="/preguntas"] { --ico: url("../assets/ico-preguntas.png"); }
+.rol-docente a.card[href$="/revision"] { --ico: url("../assets/ico-revision.png"); }
+.rol-docente a.card[href$="/bimestres"] { --ico: url("../assets/ico-bimestres.png"); }
+.rol-docente a.card[href$="/videos"] { --ico: url("../assets/ico-videos.png"); }
+.rol-docente a.card[href$="/mensajes"] { --ico: url("../assets/ico-mensajes.png"); }
+
+/* Resplandor dorado que sigue al mouse */
+.card.stat:hover, a.card:hover, .bim-card:hover, .video-card:hover {
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(240, 215, 140, 0.28), transparent 65%), var(--paper);
+}
+
+@media (max-width: 860px) {
+  body.rol-docente::before, body.rol-admin::before { width: 100%; height: 130px; opacity: 0.55; }
+  body.rol-docente::after, body.rol-admin::after { left: 0; height: 32vh; opacity: 0.6; }
+  body.rol-docente .main, body.rol-admin .main { padding-bottom: 60px; }
+}
+
+/* ---------- Ajustes tras revisar las capturas ---------- */
+:root {
+  --i-clock: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><polyline points='12 6 12 12 16 14'/></svg>");
+  --i-spark: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z'/><path d='M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z'/></svg>");
+  --i-game: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='2' y='6' width='20' height='12' rx='4'/><line x1='6' y1='12' x2='10' y2='12'/><line x1='8' y1='10' x2='8' y2='14'/><circle cx='15' cy='13' r='1'/><circle cx='18' cy='11' r='1'/></svg>");
+}
+/* Iconos que faltaban en el menú de la alumna y en "Asistente IA" */
+.sidebar a[href="#/curso"] { --ic: var(--i-book); --w: 18px; --m: 10px; }
+.sidebar a[href="#/aula"] { --ic: var(--i-home); --w: 18px; --m: 10px; }
+.sidebar a[href="#/notas"] { --ic: var(--i-chart); --w: 18px; --m: 10px; }
+.sidebar a[href="#/biblioteca"] { --ic: var(--i-book); --w: 18px; --m: 10px; }
+.sidebar a[href="#/juegos"] { --ic: var(--i-game); --w: 18px; --m: 10px; }
+.sidebar a[href="#/areas"] { --ic: var(--i-grid); --w: 18px; --m: 10px; }
+.sidebar a[href="proyectos.html"] { --ic: var(--i-clip); --w: 18px; --m: 10px; }
+.sidebar a[target="_blank"] { --ic: var(--i-spark); --w: 18px; --m: 10px; }
+
+/* La Virgen del menú: más grande y difuminada, sin bordes duros */
+.sidebar::before {
+  left: 0; right: 0; bottom: 0; height: 520px; opacity: 0.36;
+  background: url("../assets/virgen.png") right bottom / auto 90% no-repeat;
+  -webkit-mask-image: linear-gradient(to top, #000 30%, transparent 95%), linear-gradient(to left, #000 40%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to top, #000 30%, transparent 95%), linear-gradient(to left, #000 40%, transparent);
+  mask-composite: intersect;
+}
+
+/* Administración: íconos que coinciden con cada número y banner sin la fachada repetida */
+.rol-admin .grid.cols-4 > .stat:nth-child(1) { --ic: var(--i-users); }
+.rol-admin .grid.cols-4 > .stat:nth-child(2) { --ic: var(--i-clip); }
+.rol-admin .grid.cols-4 > .stat:nth-child(3) { --ic: var(--i-clock); }
+.rol-admin .grid.cols-4 > .stat:nth-child(4) { --ic: var(--i-chat); }
+body.rol-admin .aula-hero { --foto: url("../assets/pizarra.jpg"); }
+.rol-admin .card.stat::before { width: 62px; height: 62px; }
+
+/* Docente: botones alineados abajo en todas las tarjetas */
+.rol-docente .grid.cols-2 > a.card { justify-content: flex-start; }
+.rol-docente .grid.cols-2 > a.card p { flex: 1; margin: 0; }
+.rol-docente .grid.cols-2 > a.card::after { margin-top: 10px; }
+
+/* Celular: menú sin tapar el escudo y banner con personaje pequeño */
+@media (max-width: 860px) {
+  body.app .sidebar { padding-top: 76px; }
+  .sidebar::before { height: 380px; opacity: 0.3; }
+  body.app .aula-hero { padding-right: 104px; }
+  .aula-hero::after { width: 96px; right: 8px; opacity: 0.95; }
+}

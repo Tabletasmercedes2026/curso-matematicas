@@ -1,0 +1,2 @@
+// Personal real: [DNI, nombre, rol]. Los docentes se asignan a salones desde Admin > Editar.
+const PERSONAL_REAL = [["28303463","José Carlos Huamani Quicana","admin"],["28298986","Ubaldo Galindo Quispe","director"],["28207657","Haydee Ataurima Mañueco","docente"],["28288251","Saúl Herminio Clares Alca","docente"],["28275726","María (Octavio) Dominguez Gomes","docente"],["48038060","Jhon Benhur Garcia Palomino","docente"],["28455168","Javier Mateo Mendoza Soto","docente"],["28273174","Giovana Preteli Enciso","docente"],["28213276","Hilda Domingues Gomes","docente"]];
