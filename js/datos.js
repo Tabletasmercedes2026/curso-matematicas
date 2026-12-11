@@ -1,4 +1,4 @@
-const DB_KEY = "nsm-matematicas-v4"; // v4: los usuarios vienen de Supabase (si quieres borrar los datos locales, sube el número)
+const DB_KEY = "nsm-matematicas-v5"; // v5: todo viene de Supabase; el navegador solo guarda una copia temporal
 const SESION_KEY = "nsm-sesion";
 const GRADOS = ["1", "2", "3", "4", "5"];
 const SECCIONES = ["A", "B", "C", "D", "E", "F", "G", "H"];
@@ -77,37 +77,63 @@ function semilla() {
   return {
     usuarios: [], // se llenan desde Supabase al ingresar
     bimestres: [],
-    preguntas: MODO_DEMO ? preguntasSemilla() : [],
+    preguntas: [],
     intentos: [],
     mensajes: [],
     videos: [],
     comentarios: [],
+    publicaciones: [],
+    entregas: [],
+    comentariosPub: [],
+    juegos: [],
     auditoria: [],
   };
 }
 const DB = {
+  // Copia en memoria: si el texto guardado no cambió, no se vuelve a leer (hace la página más rápida)
+  _raw: null,
+  _cache: null,
   load() {
-    const raw = localStorage.getItem(DB_KEY);
+    let raw = null;
+    try { raw = localStorage.getItem(DB_KEY); } catch (e) { /* sin acceso */ }
+    if (raw && raw === this._raw && this._cache) return this._cache;
     if (!raw) {
+      if (this._cache && this._raw === null && sessionStorage.getItem("nsm-mem")) return this._cache; // guardado solo en memoria
       const data = semilla();
-      this.save(data);
+      this.save(data, true);
       return data;
     }
     const d = JSON.parse(raw);
-    d.publicaciones = d.publicaciones || [];
-    d.entregas = d.entregas || [];
-    d.comentariosPub = d.comentariosPub || [];
-    d.juegos = d.juegos || [];
+    for (const c of ["publicaciones", "entregas", "comentariosPub", "juegos", "bimestres", "preguntas", "intentos", "mensajes", "videos", "comentarios", "auditoria"]) d[c] = d[c] || [];
+    this._raw = raw;
+    this._cache = d;
     return d;
   },
   save(data, callar) {
+    if (!callar && window.Sync) Sync.detectar(data); // prepara el envío a Supabase
     try {
-      localStorage.setItem(DB_KEY, JSON.stringify(data));
+      const txt = JSON.stringify(data);
+      localStorage.setItem(DB_KEY, txt);
+      this._raw = txt;
+      this._cache = data;
+      sessionStorage.removeItem("nsm-mem");
       return true;
     } catch (e) {
-      if (!callar) alert("Se llenó el almacenamiento del navegador. Avisa a administración.");
-      return false;
+      // El navegador no tiene espacio: se trabaja en memoria y se vuelve a pedir a Supabase al cambiar de página
+      this._raw = null;
+      this._cache = data;
+      sessionStorage.setItem("nsm-mem", "1");
+      return true;
     }
+  },
+  borrarLocal() {
+    for (const k of ["nsm-matematicas-v1", "nsm-matematicas-v2", "nsm-matematicas-v3", "nsm-matematicas-v4", DB_KEY, "nsm-sync-base", "nsm-sync-cola", "nsm-sync-desde", "nsm-sync-arch", "nsm-ult-ref"]) localStorage.removeItem(k);
+    sessionStorage.removeItem("nsm-mem");
+    this._raw = null;
+    this._cache = null;
+  },
+  sesionRol() {
+    try { return JSON.parse(sessionStorage.getItem(SESION_KEY) || "null")?.rol || null; } catch (e) { return null; }
   },
   log(accion, detalle) {
     const db = this.load();
@@ -137,6 +163,7 @@ const DB = {
     if (!r.ok) return { ok: false, error: r.error };
     const d = r.data;
     if (!d || !d.ok) return { ok: false, error: (d && d.error) || "No se pudo ingresar.", necesitaPin: !!(d && d.necesita_pin) };
+    this.borrarLocal(); // en computadoras compartidas no debe quedar nada de la persona anterior
     const yo = mapUsuarioNube(d.usuario);
     sessionStorage.setItem(SESION_KEY, JSON.stringify({ id: yo.id, rol: yo.rol, token: d.token }));
     const l = await Nube.rpc("app_usuarios", { p_token: d.token });
@@ -146,15 +173,25 @@ const DB = {
     }
     const db = this.load();
     db.usuarios = l.data.usuarios.map(mapUsuarioNube);
-    this.save(db);
+    this.save(db, true);
     localStorage.setItem("nsm-ult-ref", String(Date.now()));
-    this.log("login", yo.login);
+    const p = await Sync.pull(true); // trae preguntas, respuestas, mensajes, etc.
+    if (!p.ok) {
+      this.setSesion(null);
+      this.borrarLocal();
+      return { ok: false, error: p.error || "No se pudieron cargar los datos del aula." };
+    }
     return { ok: true, user: yo };
   },
   logout() {
     const t = this.token();
-    if (t && Nube.configurada()) Nube.rpc("app_logout", { p_token: t });
+    const pendiente = (() => { try { return JSON.parse(localStorage.getItem("nsm-sync-cola") || "[]").length; } catch (e) { return 0; } })();
+    if (t && Nube.configurada()) {
+      if (pendiente) Sync.vaciar();
+      Nube.rpc("app_logout", { p_token: t });
+    }
     this.setSesion(null);
+    if (!pendiente) this.borrarLocal(); // si quedó algo sin enviar, se conserva hasta el próximo ingreso
   },
   // Vuelve a pedir la lista de usuarios al servidor (lo que cambió el admin, el Excel, etc.)
   async refrescarUsuarios() {
@@ -171,14 +208,6 @@ const DB = {
     this.save(db);
     localStorage.setItem("nsm-ult-ref", String(Date.now()));
     return { ok: true, n: db.usuarios.length };
-  },
-  // Al abrir una página: si pasó más de 1 minuto, revisa si hubo cambios y recarga solo si cambió algo
-  async refrescarSegundoPlano() {
-    if (!this.token() || !Nube.configurada()) return;
-    if (Date.now() - Number(localStorage.getItem("nsm-ult-ref") || 0) < 60000) return;
-    const antes = JSON.stringify(this.load().usuarios);
-    const r = await this.refrescarUsuarios();
-    if (r.ok && JSON.stringify(this.load().usuarios) !== antes) location.reload();
   },
   // Envía un cambio al servidor sin hacer esperar a la pantalla; si falla, avisa y vuelve a sincronizar
   enviar(fn, params) {
@@ -584,15 +613,8 @@ eliminarUsuario(id) {
   respaldo() {
     return JSON.stringify(this.load());
   },
-  restaurar(texto) {
-    if (this.sesion()?.rol !== "admin") return false;
-    try {
-      const d = JSON.parse(texto);
-      if (!d || !Array.isArray(d.usuarios) || !d.usuarios.some((x) => x.rol === "admin")) return false;
-      return this.save(d);
-    } catch (e) {
-      return false;
-    }
+  restaurar() {
+    return false; // los datos viven en Supabase: no se restauran desde un archivo local
   },
   actualizarPerfil(id, campos) {
     const permitidos = ["nombre", "correo", "fechaNacimiento", "telefono", "direccion", "apoderada", "telApoderada"];

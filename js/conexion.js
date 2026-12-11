@@ -4,5 +4,5 @@
 //   - Project URL            → SUPABASE_URL
 //   - Publishable key (anon) → SUPABASE_KEY    (la PÚBLICA; nunca la "secret"/"service_role")
 // ============================================================
-const SUPABASE_URL = "https://drxswsuwipsokggzogoa.supabase.co";
-const SUPABASE_KEY = "sb_publishable_ajAV8nyaH-P_l_lFGcdC2A_y2WBfEF3";
+const SUPABASE_URL = "PEGA_AQUI_TU_PROJECT_URL";
+const SUPABASE_KEY = "PEGA_AQUI_TU_PUBLISHABLE_KEY";

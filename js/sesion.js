@@ -76,4 +76,4 @@ window.fmtFecha = fmtFecha;
 window.nombreDe = nombreDe;
 window.escapeHtml = escapeHtml;
 // Si hay una sesión abierta, revisa en segundo plano si el administrador cambió algo.
-if (DB.sesion()) DB.refrescarSegundoPlano();
+if (DB.sesion() && window.Sync) Sync.iniciar();

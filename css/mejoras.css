@@ -186,3 +186,6 @@
 
 /* Buscador de destinatarios: nombres completos sin cortarse */
 .op-adm, .op-dest { min-width: 260px; }
+
+/* Las fotos se descargan solo al mostrarse: mientras tanto no se ve el ícono roto */
+img[src*=";arch="] { visibility: hidden; min-height: 40px; }
